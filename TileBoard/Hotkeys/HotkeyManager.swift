@@ -71,9 +71,12 @@ final class HotkeyManager {
     }
 
     fileprivate func handleHotKey(id: UInt32) {
+        // Invoke on main without nesting an extra Task each keypress.
         let handler = handlers[id]
-        DispatchQueue.main.async {
+        if Thread.isMainThread {
             handler?()
+        } else {
+            DispatchQueue.main.async { handler?() }
         }
     }
 

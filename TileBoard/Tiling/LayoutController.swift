@@ -2,6 +2,10 @@ import AppKit
 import Foundation
 
 /// Coordinates apply, hotkeys, display-connect auto-apply, and Mission Control re-apply.
+///
+/// Idle design: no continuous Accessibility polling. Re-apply is event-driven
+/// (display change, Space change, app activation after Mission Control) with
+/// coalesced one-shot timers only.
 @MainActor
 final class LayoutController: ObservableObject {
     let config: ConfigManager
@@ -12,24 +16,24 @@ final class LayoutController: ObservableObject {
     @Published var accessibilityGranted: Bool = AccessibilityPermission.isGranted
 
     private var displaySignature: String = ""
-    private var reapplyTimer: Timer?
-    private var driftTimer: Timer?
+    private var coalesceTimer: Timer?
     private var suppressDriftUntil: Date = .distantPast
     private var observers: [NSObjectProtocol] = []
+    private var didInstallTerminateHook = false
 
     init(config: ConfigManager) {
         self.config = config
         self.displaySignature = DisplayService.connectionSignature()
         refreshHotkeys()
         observeNotifications()
-        startDriftMonitor()
+        installTerminateHook()
     }
 
     func shutdown() {
         observers.forEach { NotificationCenter.default.removeObserver($0) }
         observers.removeAll()
-        reapplyTimer?.invalidate()
-        driftTimer?.invalidate()
+        coalesceTimer?.invalidate()
+        coalesceTimer = nil
         hotkeys.stop()
     }
 
@@ -70,40 +74,67 @@ final class LayoutController: ObservableObject {
         guard let profile = config.activeProfile else { return }
 
         _ = hotkeys.register(profile.applyShortcut) { [weak self] in
-            Task { @MainActor in self?.applyActiveProfile() }
+            self?.applyActiveProfile()
         }
 
         for slot in profile.allSlots() {
             guard let shortcut = slot.focusShortcut else { continue }
             let captured = slot
             _ = hotkeys.register(shortcut) { [weak self] in
-                Task { @MainActor in self?.focusSlot(captured) }
+                self?.focusSlot(captured)
             }
         }
     }
 
+    // MARK: - Notifications (event-driven; no polling loop)
+
     private func observeNotifications() {
         let center = NotificationCenter.default
+
         observers.append(center.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in self?.screensChanged() }
+            self?.screensChanged()
         })
+
         observers.append(center.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in self?.scheduleReapplyIfNeeded(reason: "space") }
+            self?.scheduleReapplyIfNeeded(reason: "space", delay: 0.6)
         })
+
+        // Mission Control / Cmd-Tab often ends with this app or others becoming active again.
         observers.append(center.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in self?.refreshAccessibilityStatus() }
+            self?.refreshAccessibilityStatus()
+            self?.scheduleReapplyIfNeeded(reason: "activation", delay: 0.4)
+        })
+
+        observers.append(center.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.scheduleReapplyIfNeeded(reason: "wake", delay: 1.0)
+        })
+    }
+
+    private func installTerminateHook() {
+        guard !didInstallTerminateHook else { return }
+        didInstallTerminateHook = true
+        observers.append(NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.shutdown()
         })
     }
 
@@ -113,40 +144,34 @@ final class LayoutController: ObservableObject {
         displaySignature = next
         guard changed else { return }
         guard let profile = config.activeProfile, profile.autoApplyOnConnect else { return }
-
-        reapplyTimer?.invalidate()
-        reapplyTimer = Timer.scheduledTimer(withTimeInterval: 0.8, repeats: false) { [weak self] _ in
-            Task { @MainActor in
-                self?.applyActiveProfile()
-            }
-        }
+        scheduleApply(reason: "display", delay: 0.8)
     }
 
-    private func startDriftMonitor() {
-        driftTimer?.invalidate()
-        driftTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                self?.checkDrift()
-            }
-        }
-    }
-
-    private func checkDrift() {
+    /// Re-apply only if auto-reapply is on, we have a prior layout, and frames drifted.
+    private func scheduleReapplyIfNeeded(reason: String, delay: TimeInterval) {
         guard let profile = config.activeProfile, profile.autoReapply else { return }
         guard Date() > suppressDriftUntil else { return }
         guard !engine.lastAssignment.isEmpty else { return }
-        if engine.hasDrifted() {
-            scheduleReapplyIfNeeded(reason: "drift")
+
+        coalesceTimer?.invalidate()
+        coalesceTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                guard Date() > self.suppressDriftUntil else { return }
+                guard self.engine.hasDrifted() else { return }
+                _ = self.applyActiveProfile()
+                self.lastResultMessage = "Re-applied after \(reason)"
+            }
         }
     }
 
-    private func scheduleReapplyIfNeeded(reason: String) {
-        guard let profile = config.activeProfile, profile.autoReapply else { return }
-        reapplyTimer?.invalidate()
-        reapplyTimer = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: false) { [weak self] _ in
-            Task { @MainActor in
-                _ = self?.applyActiveProfile()
-                self?.lastResultMessage = "Re-applied after \(reason)"
+    private func scheduleApply(reason: String, delay: TimeInterval) {
+        coalesceTimer?.invalidate()
+        coalesceTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                _ = self.applyActiveProfile()
+                self.lastResultMessage = "Applied after \(reason)"
             }
         }
     }

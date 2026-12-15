@@ -73,13 +73,23 @@ Same-app window cycling stays with macOS **⌘\`**. Multiple slots that share on
 2. In Settings → display layout → **Match display**, choose that monitor by name/resolution (uses CoreGraphics display ID).
 3. Save. Next time that panel is connected, the profile can auto-apply.
 
+## How it runs (memory)
+
+TileBoard is a **menu-bar agent** (`LSUIElement`): one small process, no Dock icon, no always-on window. At idle it only keeps:
+
+- Config in memory (small JSON)
+- Registered Carbon hotkeys
+- A few `NotificationCenter` observers
+
+There is **no continuous Accessibility polling**. Window enumeration happens only when you Apply, focus a slot, or an event-driven re-apply runs (display connect, Space change, app activation after Mission Control, wake from sleep). Expected idle footprint is in the same ballpark as other menu-bar utilities (a few tens of MB), not growing over time.
+
 ## How Mission Control is handled
 
 macOS does not notify apps when Mission Control rearranges windows. TileBoard:
 
 1. Re-applies on **Space** changes (debounced)
-2. Periodically checks whether placed windows have **drifted** from their tile frames
-3. Re-applies the active profile when drift is detected (if enabled)
+2. On **app activation** / wake, checks once whether tiles drifted, then re-applies if needed
+3. Does **not** run a repeating timer that scans windows in the background
 
 ## Project layout
 
