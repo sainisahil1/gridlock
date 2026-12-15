@@ -1,0 +1,112 @@
+import AppKit
+import ApplicationServices
+
+/// Thin wrapper around an Accessibility window element.
+struct AXWindow {
+    let element: AXUIElement
+    let pid: pid_t
+    let bundleID: String?
+    let appName: String
+
+    var title: String {
+        copyStringAttribute(kAXTitleAttribute) ?? ""
+    }
+
+    var role: String {
+        copyStringAttribute(kAXRoleAttribute) ?? ""
+    }
+
+    var subrole: String {
+        copyStringAttribute(kAXSubroleAttribute) ?? ""
+    }
+
+    var isStandardWindow: Bool {
+        guard role == (kAXWindowRole as String) else { return false }
+        // Skip sheet / dialog-like chrome when identifiable.
+        if subrole == (kAXDialogSubrole as String) { return false }
+        return !isMinimized
+    }
+
+    var isMinimized: Bool {
+        var value: AnyObject?
+        guard AXUIElementCopyAttributeValue(element, kAXMinimizedAttribute as CFString, &value) == .success,
+              let number = value as? NSNumber else { return false }
+        return number.boolValue
+    }
+
+    var frame: CGRect? {
+        guard let position = copyCGPoint(kAXPositionAttribute),
+              let size = copyCGSize(kAXSizeAttribute) else { return nil }
+        // AX position is top-left in global Quartz screen space (Y down from top of main).
+        return CGRect(x: position.x, y: position.y, width: size.width, height: size.height)
+    }
+
+    /// Set frame using AppKit-style rect (origin bottom-left, global).
+    @discardableResult
+    func setAppKitFrame(_ appKitFrame: CGRect) -> Bool {
+        let quartz = Self.appKitToAX(appKitFrame)
+        return setAXFrame(quartz)
+    }
+
+    @discardableResult
+    func setAXFrame(_ quartzFrame: CGRect) -> Bool {
+        var pos = CGPoint(x: quartzFrame.minX, y: quartzFrame.minY)
+        var size = CGSize(width: quartzFrame.width, height: quartzFrame.height)
+        guard let posValue = AXValueCreate(.cgPoint, &pos),
+              let sizeValue = AXValueCreate(.cgSize, &size) else { return false }
+
+        let posStatus = AXUIElementSetAttributeValue(element, kAXPositionAttribute as CFString, posValue)
+        let sizeStatus = AXUIElementSetAttributeValue(element, kAXSizeAttribute as CFString, sizeValue)
+        // Some apps need size then position again.
+        _ = AXUIElementSetAttributeValue(element, kAXPositionAttribute as CFString, posValue)
+        return posStatus == .success && sizeStatus == .success
+    }
+
+    func focus() {
+        AXUIElementSetAttributeValue(element, kAXMainAttribute as CFString, kCFBooleanTrue)
+        AXUIElementSetAttributeValue(element, kAXFocusedAttribute as CFString, kCFBooleanTrue)
+        if let app = NSRunningApplication(processIdentifier: pid) {
+            app.activate(options: [.activateIgnoringOtherApps])
+        }
+    }
+
+    // MARK: - Attribute helpers
+
+    private func copyStringAttribute(_ name: CFString) -> String? {
+        var value: AnyObject?
+        guard AXUIElementCopyAttributeValue(element, name, &value) == .success else { return nil }
+        return value as? String
+    }
+
+    private func copyCGPoint(_ name: CFString) -> CGPoint? {
+        var value: AnyObject?
+        guard AXUIElementCopyAttributeValue(element, name, &value) == .success else { return nil }
+        var point = CGPoint.zero
+        // swiftlint:disable:next force_cast
+        guard AXValueGetValue(value as! AXValue, .cgPoint, &point) else { return nil }
+        return point
+    }
+
+    private func copyCGSize(_ name: CFString) -> CGSize? {
+        var value: AnyObject?
+        guard AXUIElementCopyAttributeValue(element, name, &value) == .success else { return nil }
+        var size = CGSize.zero
+        guard AXValueGetValue(value as! AXValue, .cgSize, &size) else { return nil }
+        return size
+    }
+
+    /// Convert AppKit global frame (Y up from bottom of main) to AX frame (Y down from top of main).
+    static func appKitToAX(_ rect: CGRect) -> CGRect {
+        let primaryHeight = NSScreen.screens.first?.frame.height
+            ?? CGDisplayBounds(CGMainDisplayID()).height
+        let top = primaryHeight - rect.maxY
+        return CGRect(x: rect.minX, y: top, width: rect.width, height: rect.height)
+    }
+
+    static func axToAppKit(_ rect: CGRect) -> CGRect {
+        let primaryHeight = NSScreen.screens.first?.frame.height
+            ?? CGDisplayBounds(CGMainDisplayID()).height
+        let bottom = primaryHeight - rect.maxY
+        return CGRect(x: rect.minX, y: bottom, width: rect.width, height: rect.height)
+    }
+}

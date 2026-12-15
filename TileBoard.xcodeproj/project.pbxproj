@@ -1,0 +1,375 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* TileBoardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* TileBoardApp.swift */; };
+		A10000000000000000000002 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* MenuBarView.swift */; };
+		A10000000000000000000003 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* Models.swift */; };
+		A10000000000000000000004 /* SeedProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* SeedProfile.swift */; };
+		A10000000000000000000005 /* ConfigManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* ConfigManager.swift */; };
+		A10000000000000000000006 /* FrameMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* FrameMath.swift */; };
+		A10000000000000000000007 /* LayoutEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000007 /* LayoutEngine.swift */; };
+		A10000000000000000000008 /* LayoutController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008 /* LayoutController.swift */; };
+		A10000000000000000000009 /* DisplayInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000009 /* DisplayInfo.swift */; };
+		A1000000000000000000000A /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000A /* HotkeyManager.swift */; };
+		A1000000000000000000000B /* AccessibilityPermission.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000B /* AccessibilityPermission.swift */; };
+		A1000000000000000000000C /* AXWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000C /* AXWindow.swift */; };
+		A1000000000000000000000D /* WindowEnumerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000D /* WindowEnumerator.swift */; };
+		A1000000000000000000000E /* SettingsRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000E /* SettingsRootView.swift */; };
+		A1000000000000000000000F /* ProfileEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F /* ProfileEditorView.swift */; };
+		A10000000000000000000010 /* TileTreeEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000010 /* TileTreeEditor.swift */; };
+		A10000000000000000000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* Assets.xcassets */; };
+		A10000000000000000000012 /* FrameMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* FrameMathTests.swift */; };
+		A10000000000000000000013 /* HotkeyPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* HotkeyPresets.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B10000000000000000000001 /* TileBoardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileBoardApp.swift; sourceTree = "<group>"; };
+		B10000000000000000000002 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
+		B10000000000000000000003 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		B10000000000000000000004 /* SeedProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedProfile.swift; sourceTree = "<group>"; };
+		B10000000000000000000005 /* ConfigManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigManager.swift; sourceTree = "<group>"; };
+		B10000000000000000000006 /* FrameMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameMath.swift; sourceTree = "<group>"; };
+		B10000000000000000000007 /* LayoutEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEngine.swift; sourceTree = "<group>"; };
+		B10000000000000000000008 /* LayoutController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutController.swift; sourceTree = "<group>"; };
+		B10000000000000000000009 /* DisplayInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayInfo.swift; sourceTree = "<group>"; };
+		B1000000000000000000000A /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
+		B1000000000000000000000B /* AccessibilityPermission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityPermission.swift; sourceTree = "<group>"; };
+		B1000000000000000000000C /* AXWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AXWindow.swift; sourceTree = "<group>"; };
+		B1000000000000000000000D /* WindowEnumerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowEnumerator.swift; sourceTree = "<group>"; };
+		B1000000000000000000000E /* SettingsRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsRootView.swift; sourceTree = "<group>"; };
+		B1000000000000000000000F /* ProfileEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileEditorView.swift; sourceTree = "<group>"; };
+		B10000000000000000000010 /* TileTreeEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileTreeEditor.swift; sourceTree = "<group>"; };
+		B10000000000000000000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000000000000000000013 /* TileBoard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TileBoard.entitlements; sourceTree = "<group>"; };
+		B10000000000000000000014 /* FrameMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameMathTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000015 /* HotkeyPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyPresets.swift; sourceTree = "<group>"; };
+		C10000000000000000000001 /* TileBoard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TileBoard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D10000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E10000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				E10000000000000000000002 /* TileBoard */,
+				E10000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E10000000000000000000002 /* TileBoard */ = {
+			isa = PBXGroup;
+			children = (
+				E10000000000000000000004 /* App */,
+				E10000000000000000000005 /* Config */,
+				E10000000000000000000006 /* Tiling */,
+				E10000000000000000000007 /* Displays */,
+				E10000000000000000000008 /* Hotkeys */,
+				E10000000000000000000009 /* Windows */,
+				E1000000000000000000000A /* Settings */,
+				E1000000000000000000000B /* Resources */,
+			);
+			path = TileBoard;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C10000000000000000000001 /* TileBoard.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000004 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000001 /* TileBoardApp.swift */,
+				B10000000000000000000002 /* MenuBarView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000005 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000003 /* Models.swift */,
+				B10000000000000000000004 /* SeedProfile.swift */,
+				B10000000000000000000005 /* ConfigManager.swift */,
+				B10000000000000000000015 /* HotkeyPresets.swift */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000006 /* Tiling */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000006 /* FrameMath.swift */,
+				B10000000000000000000007 /* LayoutEngine.swift */,
+				B10000000000000000000008 /* LayoutController.swift */,
+				B10000000000000000000014 /* FrameMathTests.swift */,
+			);
+			path = Tiling;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000007 /* Displays */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000009 /* DisplayInfo.swift */,
+			);
+			path = Displays;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000008 /* Hotkeys */ = {
+			isa = PBXGroup;
+			children = (
+				B1000000000000000000000A /* HotkeyManager.swift */,
+			);
+			path = Hotkeys;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000009 /* Windows */ = {
+			isa = PBXGroup;
+			children = (
+				B1000000000000000000000B /* AccessibilityPermission.swift */,
+				B1000000000000000000000C /* AXWindow.swift */,
+				B1000000000000000000000D /* WindowEnumerator.swift */,
+			);
+			path = Windows;
+			sourceTree = "<group>";
+		};
+		E1000000000000000000000A /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				B1000000000000000000000E /* SettingsRootView.swift */,
+				B1000000000000000000000F /* ProfileEditorView.swift */,
+				B10000000000000000000010 /* TileTreeEditor.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		E1000000000000000000000B /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000011 /* Assets.xcassets */,
+				B10000000000000000000012 /* Info.plist */,
+				B10000000000000000000013 /* TileBoard.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F10000000000000000000001 /* TileBoard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F10000000000000000000004 /* Build configuration list for PBXNativeTarget "TileBoard" */;
+			buildPhases = (
+				F10000000000000000000002 /* Sources */,
+				D10000000000000000000001 /* Frameworks */,
+				F10000000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TileBoard;
+			productName = TileBoard;
+			productReference = C10000000000000000000001 /* TileBoard.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F10000000000000000000005 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					F10000000000000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = F10000000000000000000006 /* Build configuration list for PBXProject "TileBoard" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E10000000000000000000001;
+			productRefGroup = E10000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F10000000000000000000001 /* TileBoard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F10000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000011 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F10000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000001 /* TileBoardApp.swift in Sources */,
+				A10000000000000000000002 /* MenuBarView.swift in Sources */,
+				A10000000000000000000003 /* Models.swift in Sources */,
+				A10000000000000000000004 /* SeedProfile.swift in Sources */,
+				A10000000000000000000005 /* ConfigManager.swift in Sources */,
+				A10000000000000000000006 /* FrameMath.swift in Sources */,
+				A10000000000000000000007 /* LayoutEngine.swift in Sources */,
+				A10000000000000000000008 /* LayoutController.swift in Sources */,
+				A10000000000000000000009 /* DisplayInfo.swift in Sources */,
+				A1000000000000000000000A /* HotkeyManager.swift in Sources */,
+				A1000000000000000000000B /* AccessibilityPermission.swift in Sources */,
+				A1000000000000000000000C /* AXWindow.swift in Sources */,
+				A1000000000000000000000D /* WindowEnumerator.swift in Sources */,
+				A1000000000000000000000E /* SettingsRootView.swift in Sources */,
+				A1000000000000000000000F /* ProfileEditorView.swift in Sources */,
+				A10000000000000000000010 /* TileTreeEditor.swift in Sources */,
+				A10000000000000000000012 /* FrameMathTests.swift in Sources */,
+				A10000000000000000000013 /* HotkeyPresets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		F10000000000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		F10000000000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		F10000000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TileBoard/Resources/TileBoard.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TileBoard/Resources/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tileboard.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F1000000000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TileBoard/Resources/TileBoard.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TileBoard/Resources/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tileboard.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F10000000000000000000004 /* Build configuration list for PBXNativeTarget "TileBoard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F10000000000000000000009 /* Debug */,
+				F1000000000000000000000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F10000000000000000000006 /* Build configuration list for PBXProject "TileBoard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F10000000000000000000007 /* Debug */,
+				F10000000000000000000008 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F10000000000000000000005 /* Project object */;
+}
