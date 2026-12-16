@@ -21,7 +21,7 @@ struct MenuBarView: View {
             Divider()
 
             if !controller.accessibilityGranted {
-                Button("Grant Accessibility…") {
+                Button("Grant Device Control access…") {
                     controller.requestAccessibility()
                     AccessibilityPermission.openSystemSettings()
                 }

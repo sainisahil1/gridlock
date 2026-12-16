@@ -32,11 +32,25 @@ enum WindowEnumerator {
 
     /// Match a slot to a window. Consumes from `pool` so the same window is not reused.
     static func takeWindow(for slot: SlotConfig, from pool: inout [AXWindow]) -> AXWindow? {
-        let index = pool.firstIndex { window in
-            matches(slot, window: window)
+        takeWindow(for: slot, preferring: nil, from: &pool)
+    }
+
+    /// Prefer a matching window that is already on `display`, then any other match.
+    static func takeWindow(for slot: SlotConfig, preferring display: DisplayInfo?, from pool: inout [AXWindow]) -> AXWindow? {
+        let matches = pool.indices.filter { matches(slot, window: pool[$0]) }
+        guard !matches.isEmpty else { return nil }
+
+        let chosen: Int
+        if let display {
+            chosen = matches.first { index in
+                guard let ax = pool[index].frame else { return false }
+                let appKit = AXWindow.axToAppKit(ax)
+                return display.frame.insetBy(dx: -2, dy: -2).contains(CGPoint(x: appKit.midX, y: appKit.midY))
+            } ?? matches[0]
+        } else {
+            chosen = matches[0]
         }
-        guard let index else { return nil }
-        return pool.remove(at: index)
+        return pool.remove(at: chosen)
     }
 
     static func matches(_ slot: SlotConfig, window: AXWindow) -> Bool {
@@ -46,7 +60,12 @@ enum WindowEnumerator {
             return true
         }
         if let name = slot.appName, !name.isEmpty {
-            return window.appName.localizedCaseInsensitiveContains(name)
+            if window.appName.localizedCaseInsensitiveContains(name) { return true }
+            // Grok Build still uses the Cursor bundle, and older profiles stored the app name Cursor.
+            if name.compare("Cursor", options: .caseInsensitive) == .orderedSame,
+               window.appName.localizedCaseInsensitiveContains("Grok Build") {
+                return true
+            }
         }
         return false
     }

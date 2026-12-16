@@ -26,18 +26,15 @@ final class LayoutEngine {
             return .empty
         }
 
-        let displays = DisplayService.currentDisplays()
+        let placements = DisplayService.assignments(for: profile.layouts)
         var pool = WindowEnumerator.allWindows()
         var placed = 0
         var missing: [String] = []
         var assigned: [SlotAssignment] = []
         var nextAssignment: [UUID: CGRect] = [:]
+        var moves: [(AXWindow, CGRect)] = []
 
-        for layout in profile.layouts {
-            guard let display = DisplayService.resolve(layout.matcher, from: displays) else {
-                continue
-            }
-
+        for (layout, display) in placements {
             let frames = FrameMath.layout(
                 root: layout.root,
                 in: display.visibleFrame,
@@ -45,16 +42,21 @@ final class LayoutEngine {
             )
 
             for slotFrame in frames {
-                if let window = WindowEnumerator.takeWindow(for: slotFrame.slot, from: &pool) {
-                    // Un-fullscreen / deminiaturize best-effort before moving.
-                    _ = window.setAppKitFrame(slotFrame.frame)
+                if let window = WindowEnumerator.takeWindow(for: slotFrame.slot, preferring: display, from: &pool) {
+                    moves.append((window, slotFrame.frame))
                     placed += 1
                     assigned.append(SlotAssignment(slotID: slotFrame.slot.id, frame: slotFrame.frame))
                     nextAssignment[slotFrame.slot.id] = slotFrame.frame
                 } else {
-                    missing.append(slotFrame.slot.name)
+                    missing.append("\(slotFrame.slot.name) on \(display.name)")
                 }
             }
+        }
+
+        // Move every display in one pass so a later screen is not skipped after the first screen is tiled.
+        for (window, frame) in moves {
+            window.prepareForTiling()
+            _ = window.setAppKitFrame(frame)
         }
 
         lastAssignment = nextAssignment

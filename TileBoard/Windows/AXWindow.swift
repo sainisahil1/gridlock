@@ -41,6 +41,14 @@ struct AXWindow {
         return CGRect(x: position.x, y: position.y, width: size.width, height: size.height)
     }
 
+    func prepareForTiling() {
+        if isMinimized {
+            AXUIElementSetAttributeValue(element, kAXMinimizedAttribute as CFString, kCFBooleanFalse)
+        }
+        // Full-screen windows ignore frame changes until they leave the full-screen space.
+        AXUIElementSetAttributeValue(element, "AXFullScreen" as CFString, kCFBooleanFalse)
+    }
+
     /// Set frame using AppKit-style rect (origin bottom-left, global).
     @discardableResult
     func setAppKitFrame(_ appKitFrame: CGRect) -> Bool {
@@ -98,16 +106,22 @@ struct AXWindow {
 
     /// Convert AppKit global frame (Y up from bottom of main) to AX frame (Y down from top of main).
     static func appKitToAX(_ rect: CGRect) -> CGRect {
-        let primaryHeight = NSScreen.screens.first?.frame.height
-            ?? CGDisplayBounds(CGMainDisplayID()).height
+        let primaryHeight = primaryScreenHeight()
         let top = primaryHeight - rect.maxY
         return CGRect(x: rect.minX, y: top, width: rect.width, height: rect.height)
     }
 
     static func axToAppKit(_ rect: CGRect) -> CGRect {
-        let primaryHeight = NSScreen.screens.first?.frame.height
-            ?? CGDisplayBounds(CGMainDisplayID()).height
+        let primaryHeight = primaryScreenHeight()
         let bottom = primaryHeight - rect.maxY
         return CGRect(x: rect.minX, y: bottom, width: rect.width, height: rect.height)
+    }
+
+    /// AppKit global coordinates are relative to the screen whose origin is (0, 0), not merely screens.first.
+    private static func primaryScreenHeight() -> CGFloat {
+        if let primary = NSScreen.screens.first(where: { $0.frame.origin == .zero }) {
+            return primary.frame.height
+        }
+        return NSScreen.screens.first?.frame.height ?? CGDisplayBounds(CGMainDisplayID()).height
     }
 }

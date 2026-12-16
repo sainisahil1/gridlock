@@ -18,17 +18,15 @@ enum SeedProfile {
                     )),
                     .slot(SlotConfig(
                         name: "Grok Bot",
-                        bundleID: "com.todesktop.230313mzl4w4u92",
-                        appName: "Cursor",
+                        bundleID: "com.anysphere.sand",
+                        appName: "Grok Bot",
                         weight: 1,
                         focusShortcut: HotkeySpec(keyCode: 5, carbonModifiers: HotkeySpec.cmdOption, display: "⌘⌥G") // G
                     )),
                     .slot(SlotConfig(
                         name: "Agent Mode",
-                        // Same app as other Cursor slots for now — distinct windows are assigned in order.
-                        // Remap in Settings when you use a different app/bundle.
                         bundleID: "com.todesktop.230313mzl4w4u92",
-                        appName: "Cursor",
+                        appName: "Grok Build",
                         weight: 1,
                         focusShortcut: HotkeySpec(keyCode: 0, carbonModifiers: HotkeySpec.cmdOption, display: "⌘⌥A") // A
                     )),
@@ -45,7 +43,7 @@ enum SeedProfile {
                     .slot(SlotConfig(
                         name: "IDE",
                         bundleID: "com.todesktop.230313mzl4w4u92",
-                        appName: "Cursor",
+                        appName: "Grok Build",
                         weight: 0.75,
                         focusShortcut: HotkeySpec(keyCode: 34, carbonModifiers: HotkeySpec.cmdOption, display: "⌘⌥I") // I
                     )),

@@ -1,133 +1,265 @@
 import SwiftUI
 
 struct ProfileEditorView: View {
-    @Binding var profile: LayoutProfile
-    @Binding var selectedLayoutID: UUID?
+    let profileID: UUID
+    @ObservedObject var config: ConfigManager
     @ObservedObject var controller: LayoutController
-    var onChange: () -> Void
 
-    private var selectedLayoutIndex: Int? {
-        guard let id = selectedLayoutID else { return profile.layouts.indices.first }
-        return profile.layouts.firstIndex(where: { $0.id == id })
-    }
+    /// Local copy so sliders and text fields can update while dragging, without the saved profile resetting the control.
+    @State private var draft: LayoutProfile?
+    @State private var marginDraft: Double = 8
 
     var body: some View {
-        Form {
-            Section("Profile") {
-                TextField("Name", text: $profile.name)
-                HStack {
-                    Text("Margin (pt)")
-                    Slider(value: $profile.margin, in: 0...40, step: 1)
-                    Text("\(Int(profile.margin))")
-                        .monospacedDigit()
-                        .frame(width: 28, alignment: .trailing)
-                }
-                Toggle("Auto-apply when displays change", isOn: $profile.autoApplyOnConnect)
-                Toggle("Re-apply after Mission Control / drift", isOn: $profile.autoReapply)
-                Picker("Apply shortcut", selection: $profile.applyShortcut) {
-                    ForEach(HotkeyPresets.applyOptions, id: \.self) { option in
-                        Text(option.display).tag(option)
-                    }
-                }
+        Group {
+            if draft != nil {
+                editor
+            } else {
+                ProgressView()
             }
+        }
+        .onAppear(perform: loadDraft)
+        .onChange(of: profileID) { _, _ in loadDraft() }
+    }
 
-            Section("Displays in this profile") {
-                ForEach(Array(profile.layouts.enumerated()), id: \.element.id) { index, layout in
-                    Button {
-                        selectedLayoutID = layout.id
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(matcherLabel(layout.matcher))
-                                Text(slotSummary(layout.root))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            if selectedLayoutID == layout.id {
-                                Image(systemName: "checkmark.circle.fill")
-                            }
-                        }
-                    }
-                    .buttonStyle(.plain)
-
-                    Picker("Match display", selection: Binding(
-                        get: { profile.layouts[index].matcher },
-                        set: { profile.layouts[index].matcher = $0; onChange() }
-                    )) {
-                        Text("Built-in (MacBook)").tag(DisplayMatcher.builtIn)
-                        Text("Any external").tag(DisplayMatcher.anyExternal)
-                        ForEach(DisplayService.currentDisplays().filter { !$0.isBuiltIn }) { display in
-                            Text(display.summary)
-                                .tag(DisplayMatcher.displayID(display.displayID))
-                        }
-                    }
+    private var editor: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                header
+                marginCard
+                behaviorCard
+                ForEach(draft?.layouts ?? []) { layout in
+                    displayCard(layoutID: layout.id)
                 }
-
-                Button("Add display layout") {
-                    let layout = DisplayLayout(
-                        matcher: .anyExternal,
-                        root: .slot(SlotConfig(name: "App", appName: "", weight: 1))
+                Button("Add display") {
+                    guard var current = draft else { return }
+                    current.layouts.append(
+                        DisplayLayout(
+                            matcher: current.layouts.contains(where: { $0.matcher == .builtIn }) ? .anyExternal : .builtIn,
+                            root: .row(id: UUID(), weight: 1, children: [
+                                .slot(SlotConfig(name: "App", weight: 1))
+                            ])
+                        )
                     )
-                    profile.layouts.append(layout)
-                    selectedLayoutID = layout.id
-                    onChange()
+                    commit(current, refreshHotkeys: false)
                 }
-
-                if profile.layouts.count > 1, let id = selectedLayoutID {
-                    Button("Remove selected display layout", role: .destructive) {
-                        profile.layouts.removeAll { $0.id == id }
-                        selectedLayoutID = profile.layouts.first?.id
-                        onChange()
-                    }
-                }
-            }
-
-            if let idx = selectedLayoutIndex {
-                Section("Tile tree — \(matcherLabel(profile.layouts[idx].matcher))") {
-                    TileTreeEditor(
-                        node: $profile.layouts[idx].root,
-                        onChange: onChange
-                    )
-                }
-            }
-
-            Section("Detected displays") {
-                ForEach(DisplayService.currentDisplays()) { display in
-                    Text(display.summary)
-                }
-            }
-
-            if !controller.lastResultMessage.isEmpty {
-                Section("Last apply") {
+                detectedDisplays
+                if !controller.lastResultMessage.isEmpty {
                     Text(controller.lastResultMessage)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(24)
+            .frame(maxWidth: 860, alignment: .leading)
+        }
+        .background(Color(nsColor: .windowBackgroundColor))
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Profile")
+                .font(.title2.weight(.semibold))
+            TextField("Profile name", text: nameBinding)
+                .textFieldStyle(.roundedBorder)
+                .font(.title3)
+            Text("Apply tiles every display in this profile at once: the MacBook screen and the external screen.")
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var marginCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Gap between windows")
+                    .font(.headline)
+                Spacer()
+                Text("\(Int(marginDraft)) pt")
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            HStack {
+                Slider(value: $marginDraft, in: 0...40, step: 1)
+                    .onChange(of: marginDraft) { _, newValue in
+                        guard var current = draft, current.margin != newValue else { return }
+                        current.margin = newValue
+                        draft = current
+                        config.upsertProfile(current)
+                    }
+                Stepper("", value: $marginDraft, in: 0...40, step: 1)
+                    .labelsHidden()
+            }
+            Text("The gap updates while you drag.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(16)
+        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var behaviorCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("When to apply")
+                .font(.headline)
+            Toggle("Apply when a display is connected or disconnected", isOn: boolBinding(\.autoApplyOnConnect))
+            Toggle("Restore the layout after Mission Control", isOn: boolBinding(\.autoReapply))
+            Picker("Apply shortcut", selection: shortcutBinding) {
+                ForEach(HotkeyPresets.applyOptions, id: \.self) { option in
+                    Text(option.display).tag(option)
                 }
             }
         }
-        .formStyle(.grouped)
-        .padding()
-        .onChange(of: profile) { _, _ in
-            onChange()
-        }
+        .padding(16)
+        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
     }
 
-    private func matcherLabel(_ matcher: DisplayMatcher) -> String {
-        switch matcher {
-        case .builtIn: return "Built-in display"
-        case .anyExternal: return "Any external display"
-        case .external(let id):
-            if let id { return "External \(id)" }
-            return "External display"
-        case .displayID(let id):
-            if let info = DisplayService.currentDisplays().first(where: { $0.displayID == id }) {
-                return info.name
+    private func displayCard(layoutID: UUID) -> some View {
+        let layout = draft?.layouts.first(where: { $0.id == layoutID })
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(layout.map { title(for: $0.matcher) } ?? "Display")
+                    .font(.title3.weight(.semibold))
+                Spacer()
+                if (draft?.layouts.count ?? 0) > 1 {
+                    Button("Remove display", role: .destructive) {
+                        guard var current = draft else { return }
+                        current.layouts.removeAll { $0.id == layoutID }
+                        commit(current, refreshHotkeys: true)
+                    }
+                }
             }
-            return "Display \(id)"
+
+            Picker("Use this layout on", selection: matcherBinding(layoutID)) {
+                Text("MacBook screen").tag(DisplayMatcher.builtIn)
+                Text("External screen").tag(DisplayMatcher.anyExternal)
+                ForEach(DisplayService.currentDisplays()) { display in
+                    Text(display.summary).tag(DisplayMatcher.displayID(display.displayID))
+                }
+            }
+
+            if let layout {
+                Text(arrangementSummary(layout.root))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                TileTreeEditor(
+                    node: rootBinding(layoutID),
+                    onChange: { persistDraft(refreshHotkeys: true) }
+                )
+            }
+        }
+        .padding(16)
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(Color.primary.opacity(0.08))
+        )
+    }
+
+    private var detectedDisplays: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Connected displays")
+                .font(.headline)
+            ForEach(DisplayService.currentDisplays()) { display in
+                Text(display.summary)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
-    private func slotSummary(_ node: TileNode) -> String {
-        let names = node.allSlots().map(\.name)
-        return names.isEmpty ? "Empty" : names.joined(separator: " · ")
+    private var nameBinding: Binding<String> {
+        Binding(
+            get: { draft?.name ?? "" },
+            set: { newValue in
+                guard var current = draft else { return }
+                current.name = newValue
+                commit(current, refreshHotkeys: false)
+            }
+        )
+    }
+
+    private var shortcutBinding: Binding<HotkeySpec> {
+        Binding(
+            get: { draft?.applyShortcut ?? .applyDefault },
+            set: { newValue in
+                guard var current = draft else { return }
+                current.applyShortcut = newValue
+                commit(current, refreshHotkeys: true)
+            }
+        )
+    }
+
+    private func boolBinding(_ keyPath: WritableKeyPath<LayoutProfile, Bool>) -> Binding<Bool> {
+        Binding(
+            get: { draft?[keyPath: keyPath] ?? false },
+            set: { newValue in
+                guard var current = draft else { return }
+                current[keyPath: keyPath] = newValue
+                commit(current, refreshHotkeys: false)
+            }
+        )
+    }
+
+    private func matcherBinding(_ layoutID: UUID) -> Binding<DisplayMatcher> {
+        Binding(
+            get: { draft?.layouts.first(where: { $0.id == layoutID })?.matcher ?? .anyExternal },
+            set: { newValue in
+                guard var current = draft, let index = current.layouts.firstIndex(where: { $0.id == layoutID }) else { return }
+                current.layouts[index].matcher = newValue
+                commit(current, refreshHotkeys: false)
+            }
+        )
+    }
+
+    private func rootBinding(_ layoutID: UUID) -> Binding<TileNode> {
+        Binding(
+            get: {
+                draft?.layouts.first(where: { $0.id == layoutID })?.root
+                    ?? .slot(SlotConfig(name: "App"))
+            },
+            set: { newValue in
+                guard var current = draft, let index = current.layouts.firstIndex(where: { $0.id == layoutID }) else { return }
+                current.layouts[index].root = newValue
+                draft = current
+            }
+        )
+    }
+
+    private func loadDraft() {
+        guard let profile = config.store.profiles.first(where: { $0.id == profileID }) else {
+            draft = nil
+            return
+        }
+        draft = profile
+        marginDraft = profile.margin
+    }
+
+    private func commit(_ profile: LayoutProfile, refreshHotkeys: Bool) {
+        draft = profile
+        marginDraft = profile.margin
+        config.upsertProfile(profile)
+        if refreshHotkeys {
+            controller.refreshHotkeys()
+        }
+    }
+
+    private func persistDraft(refreshHotkeys: Bool) {
+        guard let draft else { return }
+        config.upsertProfile(draft)
+        if refreshHotkeys {
+            controller.refreshHotkeys()
+        }
+    }
+
+    private func title(for matcher: DisplayMatcher) -> String {
+        switch matcher {
+        case .builtIn: return "MacBook screen"
+        case .anyExternal, .external: return "External screen"
+        case .displayID(let id):
+            return DisplayService.currentDisplays().first(where: { $0.displayID == id })?.name ?? "Selected display"
+        }
+    }
+
+    private func arrangementSummary(_ node: TileNode) -> String {
+        node.allSlots().map(\.name).joined(separator: "  ·  ")
     }
 }

@@ -18,8 +18,17 @@ final class ConfigManager: ObservableObject {
         let url = fileURL ?? Self.defaultFileURL()
         self.fileURL = url
         if let data = try? Data(contentsOf: url),
-           let decoded = try? JSONDecoder().decode(ConfigStore.self, from: data) {
-            self.store = decoded
+           var decoded = try? JSONDecoder().decode(ConfigStore.self, from: data) {
+            if Self.retargetGrokBotSlots(&decoded) {
+                self.store = decoded
+                try? Self.write(store: decoded, to: url, encoder: {
+                    let e = JSONEncoder()
+                    e.outputFormatting = [.prettyPrinted, .sortedKeys]
+                    return e
+                }())
+            } else {
+                self.store = decoded
+            }
         } else {
             self.store = SeedProfile.defaultStore()
             try? Self.write(store: SeedProfile.defaultStore(), to: url, encoder: {
@@ -85,6 +94,43 @@ final class ConfigManager: ObservableObject {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let data = try encoder.encode(store)
         try data.write(to: fileURL, options: .atomic)
+    }
+
+    /// Older seeds bound the Grok Bot slot to the Grok Build / Cursor bundle. The running Grok Bot app is com.anysphere.sand.
+    private static func retargetGrokBotSlots(_ store: inout ConfigStore) -> Bool {
+        var changed = false
+        for profileIndex in store.profiles.indices {
+            for layoutIndex in store.profiles[profileIndex].layouts.indices {
+                changed = retarget(node: &store.profiles[profileIndex].layouts[layoutIndex].root) || changed
+            }
+        }
+        return changed
+    }
+
+    private static func retarget(node: inout TileNode) -> Bool {
+        switch node {
+        case .slot(var slot):
+            guard slot.name.compare("Grok Bot", options: .caseInsensitive) == .orderedSame else { return false }
+            guard slot.bundleID != "com.anysphere.sand" else { return false }
+            slot.bundleID = "com.anysphere.sand"
+            slot.appName = "Grok Bot"
+            node = .slot(slot)
+            return true
+        case .row(let id, let weight, var children):
+            var changed = false
+            for index in children.indices {
+                changed = retarget(node: &children[index]) || changed
+            }
+            node = .row(id: id, weight: weight, children: children)
+            return changed
+        case .column(let id, let weight, var children):
+            var changed = false
+            for index in children.indices {
+                changed = retarget(node: &children[index]) || changed
+            }
+            node = .column(id: id, weight: weight, children: children)
+            return changed
+        }
     }
 
     static func defaultFileURL() -> URL {

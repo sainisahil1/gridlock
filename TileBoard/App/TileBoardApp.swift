@@ -13,7 +13,7 @@ struct TileBoardApp: App {
 
         Settings {
             SettingsRootView(appModel: appModel)
-                .frame(minWidth: 760, minHeight: 540)
+                .frame(minWidth: 920, minHeight: 640)
         }
     }
 }

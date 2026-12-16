@@ -204,8 +204,12 @@ struct SlotEditor: View {
                 }
             }
         }
-        .padding(8)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+        .padding(12)
+        .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .strokeBorder(Color.primary.opacity(0.12))
+        )
         .onAppear {
             runningApps = WindowEnumerator.runningAppChoices()
         }

@@ -15,7 +15,7 @@ enum AccessibilityPermission {
     }
 
     static func openSystemSettings() {
-        let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+        let url = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility")
         if let url {
             NSWorkspace.shared.open(url)
         }
