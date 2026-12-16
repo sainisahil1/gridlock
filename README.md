@@ -28,7 +28,7 @@ Change the IDE weight (e.g. `0.7`–`0.8`), apps, tree structure, and margins in
 
 - macOS 14+
 - Xcode 15+ (to build)
-- **Accessibility** permission (System Settings → Privacy & Security → Accessibility)
+- **Device Control and Data Access** permission on macOS 27 (System Settings → Privacy & Security). Older macOS versions list the same permission under **Accessibility**.
 
 ## Build once, then run without Xcode
 
@@ -40,7 +40,7 @@ On your Mac:
 git clone https://github.com/sainisahil1/gridlock.git
 cd gridlock
 xcodebuild -project TileBoard.xcodeproj -scheme TileBoard -configuration Release -derivedDataPath build
-codesign --force --deep --sign - build/Build/Products/Release/TileBoard.app
+codesign --force --deep --sign "Apple Development: YOUR NAME (TEAMID)" --entitlements TileBoard/Resources/TileBoard.entitlements build/Build/Products/Release/TileBoard.app
 ```
 
 Copy it into Applications and open it:
@@ -50,7 +50,7 @@ cp -R build/Build/Products/Release/TileBoard.app /Applications/
 open /Applications/TileBoard.app
 ```
 
-Ad-hoc signing (`codesign --sign -`) is required so macOS can remember Accessibility permission for this copy. After you replace the app, turn TileBoard off and on in Accessibility, then quit and reopen TileBoard.
+Sign with your Apple Development identity, not ad-hoc (`codesign --sign -`). Ad-hoc signatures change on every rebuild, and macOS keeps checking the old signature even when the permission switch looks on. If the switch is on but TileBoard still says permission is not active, the stored record is stale. Quit TileBoard, run `tccutil reset Accessibility com.tileboard.app`, open the app, turn TileBoard on in Device Control and Data Access, then quit and reopen TileBoard.
 
 Then, in **System Settings → General → Login Items**, add **TileBoard**. It starts with the Mac and sits in the menu bar. Quit and relaunch it from Applications anytime. Xcode can stay closed.
 
@@ -58,15 +58,16 @@ You can also open `TileBoard.xcodeproj` and Run (⌘R) while developing. Day-to-
 
 The app is a menu-bar utility (`LSUIElement`) — no Dock icon by default.
 
-### Accessibility
+### Device Control and Data Access
 
-Grant **Accessibility** for the copy in `/Applications/TileBoard.app`:
+Grant access for the copy in `/Applications/TileBoard.app`:
 
 1. Open TileBoard.
-2. Click the menu-bar icon → **Grant Accessibility…**
-3. In **System Settings → Privacy & Security → Accessibility**, enable **TileBoard**.
+2. Click the menu-bar icon → **Grant Device Control access…**
+3. In **System Settings → Privacy & Security → Device Control and Data Access**, enable **TileBoard**.
+4. Quit TileBoard and open it again.
 
-If you rebuild and replace the app, turn TileBoard off and on in Accessibility, then quit and reopen TileBoard. macOS ties the permission to the app’s code signature.
+If the switch is already on and Apply still reports that permission is not active, macOS is still checking an older signature. Quit TileBoard, run `tccutil reset Accessibility com.tileboard.app`, open TileBoard, turn the switch on, then quit and reopen.
 
 ## Set up tile settings
 
