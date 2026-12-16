@@ -30,28 +30,68 @@ Change the IDE weight (e.g. `0.7`–`0.8`), apps, tree structure, and margins in
 - Xcode 15+ (to build)
 - **Accessibility** permission (System Settings → Privacy & Security → Accessibility)
 
-## Build & run
+## Build once, then run without Xcode
 
-1. Open `TileBoard.xcodeproj` in Xcode on your Mac.
-2. Select the **TileBoard** scheme → Run (⌘R).
-3. Click the menu bar icon → **Grant Accessibility…** and enable TileBoard.
-4. Open your apps, then **Apply Layout** (default **⌘⇧T**) or use the menu.
+Xcode is only needed to **build** TileBoard. After that it is a normal menu-bar app: keep it running without Xcode, and start it at login.
+
+On your Mac:
+
+```bash
+git clone https://github.com/sainisahil1/gridlock.git
+cd gridlock
+xcodebuild -project TileBoard.xcodeproj -scheme TileBoard -configuration Release -derivedDataPath build
+```
+
+Copy it into Applications and open it:
+
+```bash
+cp -R build/Build/Products/Release/TileBoard.app /Applications/
+open /Applications/TileBoard.app
+```
+
+Then, in **System Settings → General → Login Items**, add **TileBoard**. It starts with the Mac and sits in the menu bar. Quit and relaunch it from Applications anytime. Xcode can stay closed.
+
+You can also open `TileBoard.xcodeproj` and Run (⌘R) while developing. Day-to-day use should be the installed `TileBoard.app`.
 
 The app is a menu-bar utility (`LSUIElement`) — no Dock icon by default.
 
-## Settings
+### Accessibility
 
-Menu bar → **Settings…**
+Grant **Accessibility** for the copy in `/Applications/TileBoard.app`:
 
-- Create / rename / delete profiles
-- Bind each layout to built-in / any external / a specific monitor
-- Edit the tile tree: add row / column / slot, set weights, pick running apps
-- Toggle auto-apply and Mission Control re-apply
-- **Export / Import** JSON (see `Examples/office-dual-display.json`)
+1. Open TileBoard.
+2. Click the menu-bar icon → **Grant Accessibility…**
+3. In **System Settings → Privacy & Security → Accessibility**, enable **TileBoard**.
 
-Config is stored at:
+If you rebuild and replace the app, grant Accessibility again for the new binary.
+
+## Set up tile settings
+
+1. Click the TileBoard menu-bar icon → **Settings…**
+2. Select **Office Dual Display**, or create a new profile with **+**.
+3. Plug in the office monitor. Under **Displays in this profile**, set the external layout’s **Match display** to that monitor. That saves the profile for this screen.
+4. Click a display row to select it, then edit the **tile tree**:
+   - **Margin** is the gap between windows.
+   - **Weight** is the split. On the external layout, IDE `0.75` and the side column `0.25` means about 75% / 25%.
+   - On each slot, use **Fill from running app**, or type the bundle ID. Open the apps first so they show up in the picker.
+5. Set **Apply shortcut** and each slot’s **Focus shortcut**.
+6. Leave **Auto-apply when displays change** and **Re-apply after Mission Control / drift** on if you want the layout to restore itself.
+7. Click **Apply Now**, or press **⌘⇧T**.
+
+Changes save automatically to:
 
 `~/Library/Application Support/TileBoard/config.json`
+
+**Office default, all editable:**
+
+- MacBook: three columns — Chrome, Grok Bot, Agent Mode
+- External: IDE at 75% width, Terminal and Teams stacked on the right
+
+If you only want tiling when the external monitor is connected, delete the built-in display layout. Otherwise Apply still arranges the MacBook slots when you are on the laptop alone.
+
+Settings can also create, rename, or delete profiles, add or remove rows/columns/slots, and **Export / Import** JSON (see `Examples/office-dual-display.json`).
+
+Same-app windows still cycle with **⌘\`**. Several Cursor windows are assigned to slots in order, because title matching is not in this version yet.
 
 ## Shortcuts (seed defaults)
 
