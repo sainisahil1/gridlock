@@ -141,6 +141,9 @@ struct ProfileEditorView: View {
                 Text(arrangementSummary(layout.root))
                     .font(.callout)
                     .foregroundStyle(.secondary)
+                Button("Add app") {
+                    addApp(to: layoutID)
+                }
                 TileTreeEditor(
                     node: rootBinding(layoutID),
                     onChange: { persistDraft(refreshHotkeys: true) }
@@ -240,6 +243,28 @@ struct ProfileEditorView: View {
         if refreshHotkeys {
             controller.refreshHotkeys()
         }
+    }
+
+    /// Adds another app tile to this display. A single-app layout becomes a side-by-side row.
+    private func addApp(to layoutID: UUID) {
+        guard var current = draft,
+              let index = current.layouts.firstIndex(where: { $0.id == layoutID }) else { return }
+        let newSlot = TileNode.slot(SlotConfig(name: "App", weight: 1))
+        switch current.layouts[index].root {
+        case .slot:
+            current.layouts[index].root = .row(
+                id: UUID(),
+                weight: 1,
+                children: [current.layouts[index].root, newSlot]
+            )
+        case .row(let id, let weight, var children):
+            children.append(newSlot)
+            current.layouts[index].root = .row(id: id, weight: weight, children: children)
+        case .column(let id, let weight, var children):
+            children.append(newSlot)
+            current.layouts[index].root = .column(id: id, weight: weight, children: children)
+        }
+        commit(current, refreshHotkeys: true)
     }
 
     private func persistDraft(refreshHotkeys: Bool) {

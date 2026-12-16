@@ -92,7 +92,7 @@ Changes save automatically to:
 
 If you only want tiling when the external monitor is connected, delete the built-in display layout. Otherwise Apply still arranges the MacBook slots when you are on the laptop alone.
 
-Settings shows every display in the profile at once. **Apply layout** tiles the MacBook screen and the external screen together. Use **Delete** under the profile list to remove the selected profile. The gap slider updates while you drag.
+Settings shows every display in the profile at once. Use **Add app** on a display card to add another window to that screen. A layout that currently has only one app becomes a side-by-side row. **Apply layout** tiles the MacBook screen and the external screen together. Use **Delete** under the profile list to remove the selected profile. The gap slider updates while you drag.
 
 Settings can also create or rename profiles, add or remove rows/columns/slots, and **Export / Import** JSON (see `Examples/office-dual-display.json`).
 

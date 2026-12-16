@@ -56,7 +56,7 @@ struct TileTreeEditor: View {
             .frame(width: 64)
         }
         HStack {
-            Button("Add slot") {
+            Button("Add app") {
                 var next = children
                 next.append(.slot(SlotConfig(name: "App", weight: 1)))
                 node = make(weight, next)
