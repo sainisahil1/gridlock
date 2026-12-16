@@ -39,7 +39,7 @@ On your Mac:
 ```bash
 git clone https://github.com/sainisahil1/gridlock.git
 cd gridlock
-xcodebuild -project TileBoard.xcodeproj -scheme TileBoard -configuration Release -derivedDataPath build
+xcodebuild -project TileBoard.xcodeproj -scheme TileBoard -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO
 ```
 
 Copy it into Applications and open it:

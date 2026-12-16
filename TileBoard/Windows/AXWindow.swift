@@ -9,15 +9,15 @@ struct AXWindow {
     let appName: String
 
     var title: String {
-        copyStringAttribute(kAXTitleAttribute) ?? ""
+        copyStringAttribute(kAXTitleAttribute as String) ?? ""
     }
 
     var role: String {
-        copyStringAttribute(kAXRoleAttribute) ?? ""
+        copyStringAttribute(kAXRoleAttribute as String) ?? ""
     }
 
     var subrole: String {
-        copyStringAttribute(kAXSubroleAttribute) ?? ""
+        copyStringAttribute(kAXSubroleAttribute as String) ?? ""
     }
 
     var isStandardWindow: Bool {
@@ -35,8 +35,8 @@ struct AXWindow {
     }
 
     var frame: CGRect? {
-        guard let position = copyCGPoint(kAXPositionAttribute),
-              let size = copyCGSize(kAXSizeAttribute) else { return nil }
+        guard let position = copyCGPoint(kAXPositionAttribute as String),
+              let size = copyCGSize(kAXSizeAttribute as String) else { return nil }
         // AX position is top-left in global Quartz screen space (Y down from top of main).
         return CGRect(x: position.x, y: position.y, width: size.width, height: size.height)
     }
@@ -72,26 +72,27 @@ struct AXWindow {
 
     // MARK: - Attribute helpers
 
-    private func copyStringAttribute(_ name: CFString) -> String? {
+    private func copyStringAttribute(_ name: String) -> String? {
         var value: AnyObject?
-        guard AXUIElementCopyAttributeValue(element, name, &value) == .success else { return nil }
+        guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success else { return nil }
         return value as? String
     }
 
-    private func copyCGPoint(_ name: CFString) -> CGPoint? {
+    private func copyCGPoint(_ name: String) -> CGPoint? {
         var value: AnyObject?
-        guard AXUIElementCopyAttributeValue(element, name, &value) == .success else { return nil }
+        guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success else { return nil }
+        guard let value, CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
         var point = CGPoint.zero
-        // swiftlint:disable:next force_cast
-        guard AXValueGetValue(value as! AXValue, .cgPoint, &point) else { return nil }
+        guard AXValueGetValue((value as! AXValue), .cgPoint, &point) else { return nil }
         return point
     }
 
-    private func copyCGSize(_ name: CFString) -> CGSize? {
+    private func copyCGSize(_ name: String) -> CGSize? {
         var value: AnyObject?
-        guard AXUIElementCopyAttributeValue(element, name, &value) == .success else { return nil }
+        guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success else { return nil }
+        guard let value, CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
         var size = CGSize.zero
-        guard AXValueGetValue(value as! AXValue, .cgSize, &size) else { return nil }
+        guard AXValueGetValue((value as! AXValue), .cgSize, &size) else { return nil }
         return size
     }
 

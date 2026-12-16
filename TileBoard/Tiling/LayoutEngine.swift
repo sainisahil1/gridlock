@@ -1,10 +1,15 @@
 import AppKit
 import Foundation
 
+struct SlotAssignment: Equatable {
+    var slotID: UUID
+    var frame: CGRect
+}
+
 struct LayoutApplyResult: Equatable {
     var placed: Int
     var missingSlots: [String]
-    var assigned: [(slotID: UUID, frame: CGRect)]
+    var assigned: [SlotAssignment]
 
     static let empty = LayoutApplyResult(placed: 0, missingSlots: [], assigned: [])
 }
@@ -25,7 +30,7 @@ final class LayoutEngine {
         var pool = WindowEnumerator.allWindows()
         var placed = 0
         var missing: [String] = []
-        var assigned: [(UUID, CGRect)] = []
+        var assigned: [SlotAssignment] = []
         var nextAssignment: [UUID: CGRect] = [:]
 
         for layout in profile.layouts {
@@ -44,7 +49,7 @@ final class LayoutEngine {
                     // Un-fullscreen / deminiaturize best-effort before moving.
                     _ = window.setAppKitFrame(slotFrame.frame)
                     placed += 1
-                    assigned.append((slotFrame.slot.id, slotFrame.frame))
+                    assigned.append(SlotAssignment(slotID: slotFrame.slot.id, frame: slotFrame.frame))
                     nextAssignment[slotFrame.slot.id] = slotFrame.frame
                 } else {
                     missing.append(slotFrame.slot.name)
