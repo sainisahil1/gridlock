@@ -55,8 +55,8 @@ final class LayoutController: ObservableObject {
         }
         let result = engine.apply(profile)
         suppressDriftUntil = Date().addingTimeInterval(1.5)
-        if result.placed == 0 && !AccessibilityPermission.isGranted {
-            lastResultMessage = "Grant Accessibility permission, then Apply again"
+        if !AccessibilityPermission.isGranted {
+            lastResultMessage = "Accessibility is not active for this copy. Enable TileBoard, then quit and reopen it."
         } else if result.missingSlots.isEmpty {
             lastResultMessage = "Placed \(result.placed) window(s)"
         } else {

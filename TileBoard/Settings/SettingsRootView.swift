@@ -66,6 +66,15 @@ struct SettingsRootView: View {
             selectedProfileID = config.store.activeProfileID ?? config.store.profiles.first?.id
             selectedLayoutID = config.activeProfile?.layouts.first?.id
             controller.refreshAccessibilityStatus()
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        .onDisappear {
+            // Return to menu-bar-only once Settings closes.
+            let stillOpen = NSApp.windows.contains { $0.isVisible && $0.title.localizedCaseInsensitiveContains("Settings") }
+            if !stillOpen {
+                NSApp.setActivationPolicy(.accessory)
+            }
         }
         .toolbar {
             ToolbarItemGroup {

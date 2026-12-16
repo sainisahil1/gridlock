@@ -39,7 +39,8 @@ On your Mac:
 ```bash
 git clone https://github.com/sainisahil1/gridlock.git
 cd gridlock
-xcodebuild -project TileBoard.xcodeproj -scheme TileBoard -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+xcodebuild -project TileBoard.xcodeproj -scheme TileBoard -configuration Release -derivedDataPath build
+codesign --force --deep --sign - build/Build/Products/Release/TileBoard.app
 ```
 
 Copy it into Applications and open it:
@@ -48,6 +49,8 @@ Copy it into Applications and open it:
 cp -R build/Build/Products/Release/TileBoard.app /Applications/
 open /Applications/TileBoard.app
 ```
+
+Ad-hoc signing (`codesign --sign -`) is required so macOS can remember Accessibility permission for this copy. After you replace the app, turn TileBoard off and on in Accessibility, then quit and reopen TileBoard.
 
 Then, in **System Settings → General → Login Items**, add **TileBoard**. It starts with the Mac and sits in the menu bar. Quit and relaunch it from Applications anytime. Xcode can stay closed.
 
@@ -63,7 +66,7 @@ Grant **Accessibility** for the copy in `/Applications/TileBoard.app`:
 2. Click the menu-bar icon → **Grant Accessibility…**
 3. In **System Settings → Privacy & Security → Accessibility**, enable **TileBoard**.
 
-If you rebuild and replace the app, grant Accessibility again for the new binary.
+If you rebuild and replace the app, turn TileBoard off and on in Accessibility, then quit and reopen TileBoard. macOS ties the permission to the app’s code signature.
 
 ## Set up tile settings
 

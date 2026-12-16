@@ -48,9 +48,12 @@ struct MenuBarView: View {
                 }
             }
 
-            Button("Settings…") {
-                openSettings()
+            SettingsLink {
+                Text("Settings…")
             }
+            .simultaneousGesture(TapGesture().onEnded {
+                bringSettingsForward()
+            })
 
             Divider()
 
@@ -63,12 +66,16 @@ struct MenuBarView: View {
         }
     }
 
-    private func openSettings() {
+    private func bringSettingsForward() {
+        // Menu-bar apps are accessory processes; Settings windows stay hidden unless the app is activated.
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
-        if #available(macOS 14.0, *) {
-            NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
-        } else {
-            NSApp.sendAction(Selector(("showPreferencesWindow:")), to: nil, from: nil)
+        DispatchQueue.main.async {
+            NSApp.activate(ignoringOtherApps: true)
+            for window in NSApp.windows where window.title.localizedCaseInsensitiveContains("Settings")
+                || window.title.localizedCaseInsensitiveContains("TileBoard") {
+                window.makeKeyAndOrderFront(nil)
+            }
         }
     }
 }
